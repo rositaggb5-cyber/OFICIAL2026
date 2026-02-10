@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Consulta Trámites</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="split-body">
+    <div class="split-left">
+        <h1 class="title-main">Consulta de <br><span class="orange-text">Trámites</span></h1>
+        <p class="subtitle">SISTEMA INTEGRAL DE CATASTRO</p>
+        
+        <form method="POST">
+            <label style="margin-bottom:10px; display:block;">Ingrese Folio o Cuenta Predial:</label>
+            <input type="text" name="dato" class="input-public" placeholder="Ej. TES/DCAT/001... o Cuenta" required>
+            <button type="submit" class="btn-public">CONSULTAR ESTADO</button>
+        </form>
+
+        {% if res %}
+        <div class="result-box">
+            <div class="result-item"><i class="fas fa-file-alt orange-text"></i> <strong>Folio:</strong> {{ res.folio or res.cuenta }}</div>
+            <div class="result-item"><i class="fas fa-map-marker-alt orange-text"></i> <strong>Ubicación:</strong> {{ res.depto }}</div>
+            <div class="result-item"><i class="fas fa-user orange-text"></i> <strong>Atiende:</strong> {{ f_ini(res.encargado) }}</div>
+            <div class="result-item"><i class="fas fa-info-circle orange-text"></i> <strong>Estatus:</strong> {{ res.status }}</div>
+            
+            {% if "FALTAN" in res.status or "PAGO" in res.status %}
+            <div class="alert-note">
+                <i class="fas fa-exclamation-triangle"></i> NOTA: {{ res.seguimiento }}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <a href="/" class="link-public">← Volver al Inicio de Sesión</a>
+    </div>
+    
+    <div class="split-right"></div>
+</body>
+</html>

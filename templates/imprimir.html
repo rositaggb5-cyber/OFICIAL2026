@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Times New Roman', serif; padding: 40px; }
+        .header { text-align: center; border-bottom: 2px solid black; margin-bottom: 20px; }
+        .info { margin-bottom: 30px; font-size: 1.1rem; }
+        .row { margin-bottom: 10px; border-bottom: 1px dotted #ccc; }
+        .qr { text-align: center; margin-top: 40px; }
+        .print-btn { position: fixed; top: 20px; right: 20px; background: orange; padding: 10px 20px; border: none; cursor: pointer; font-weight: bold; }
+        @media print { .print-btn { display: none; } }
+    </style>
+</head>
+<body>
+    <button class="print-btn" onclick="window.print()">IMPRIMIR</button>
+    <div class="header">
+        <h1>DIRECCIÓN DE CATASTRO</h1>
+        <p>Comprobante de Recepción</p>
+    </div>
+    <div class="info">
+        <div class="row"><strong>FOLIO:</strong> {{ r.folio }}</div>
+        <div class="row"><strong>FECHA:</strong> {{ r.fecha_ingreso }}</div>
+        <div class="row"><strong>ASUNTO:</strong> {{ r.asunto }}</div>
+        <div class="row"><strong>CUENTA:</strong> {{ r.cuenta }}</div>
+        <div class="row"><strong>ÁREA:</strong> {{ r.depto }}</div>
+    </div>
+    <div class="qr">
+        <img src="data:image/png;base64,{{ qr }}" width="150">
+        <p>Escanee para ver estatus</p>
+    </div>
+</body>
+</html>

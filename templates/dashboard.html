@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="admin-wrap">
+    <div class="sidebar">
+        <div class="profile"><h3 style="color:var(--naranja)">{{ user.nombre }}</h3><small>{{ user.rol }}</small></div>
+        <div class="menu">
+            <button class="menu-btn active" onclick="go('tab-tablero',this)"><i class="fas fa-chart-pie"></i> Tablero</button>
+            <button class="menu-btn" onclick="go('tab-entradas',this)"><i class="fas fa-inbox"></i> Entradas</button>
+            
+            {% if user.rol != 'Trabajador' %}
+            <button class="menu-btn" onclick="go('tab-nuevo',this)"><i class="fas fa-plus-circle"></i> Nuevo Folio</button>
+            <button class="menu-btn" onclick="go('tab-salidas',this)"><i class="fas fa-paper-plane"></i> Salidas</button>
+            <button class="menu-btn" onclick="go('tab-rezago',this)"><i class="fas fa-history"></i> Rezago</button>
+            {% endif %}
+            
+            {% if user.rol in ['Director','Administradora'] %}
+            <button class="menu-btn" onclick="go('tab-rh',this)"><i class="fas fa-user-clock"></i> RH Checador</button>
+            <button class="menu-btn" onclick="go('tab-admin',this)"><i class="fas fa-cogs"></i> Admin</button>
+            {% endif %}
+            
+            {% if 'HERNAN' in user.nombre %}<button class="menu-btn" onclick="go('tab-citas',this)"><i class="fas fa-calendar"></i> Citas</button>{% endif %}
+            <button class="menu-btn" onclick="go('tab-monitor',this)"><i class="fas fa-comments"></i> Chat</button>
+            <button class="menu-btn" onclick="go('tab-perfil',this)"><i class="fas fa-user"></i> Perfil</button>
+        </div>
+        <a href="/logout" style="padding:20px; color:#c0392b; text-decoration:none;">Salir</a>
+    </div>
+
+    <div class="main">
+        {% with m=get_flashed_messages() %}{% if m %}<div class="msg">{{ m[0] }}</div>{% endif %}{% endwith %}
+
+        <div id="tab-tablero" class="tab-content active">
+            <h2 class="card-header">📊 Resumen</h2>
+            <div class="grid">
+                <div class="card" style="text-align:center;"><h1>{{ stats.total }}</h1><small>Total</small></div>
+                <div class="card" style="text-align:center;"><h1 style="color:#e67e22">{{ stats.pendientes }}</h1><small>Pendientes</small></div>
+                <div class="card" style="text-align:center;"><h1 style="color:#27ae60">{{ stats.terminados }}</h1><small>Terminados</small></div>
+            </div>
+            <div class="card"><canvas id="chart1" height="100"></canvas></div>
+        </div>
+
+        <div id="tab-entradas" class="tab-content">
+            <h2 class="card-header">📨 Correspondencia</h2>
+            <div class="card">
+                <table>
+                    <thead><tr><th>Folio</th><th>Asunto</th><th>Estatus</th><th>Acciones</th></tr></thead>
+                    <tbody>
+                        {% for f in entradas %}
+                        <tr>
+                            <td style="color:var(--naranja); font-weight:bold;">{{ f.folio }}</td>
+                            <td>{{ f.asunto }}<br><small>{{ f.dependencia }}</small></td>
+                            <td><span class="badge">{{ f.status }}</span></td>
+                            <td>
+                                <form action="/accion" method="POST" style="display:flex; gap:5px;">
+                                    <input type="hidden" name="folio_id" value="{{ f.folio }}">
+                                    <a href="/imprimir/{{ f.folio }}" target="_blank" style="background:#333; color:white; padding:8px; border-radius:4px; text-decoration:none;">🖨️</a>
+                                    
+                                    {% if user.rol != 'Trabajador' %}
+                                    <select name="nuevo_encargado" style="width:100px;"><option value="">Turnar...</option>{% for p in staff %}<option value="{{ p.nombre }}">{{ p.nombre }}</option>{% endfor %}</select>
+                                    <button name="tipo_accion" value="TURNAR" style="cursor:pointer;">➜</button>
+                                    {% endif %}
+                                    <button name="tipo_accion" value="FINALIZAR" style="background:#27ae60; border:none; cursor:pointer; color:white;">✓</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tab-nuevo" class="tab-content">
+            <h2 class="card-header">📝 Nuevo Ingreso</h2>
+            <div class="card">
+                <form action="/guardar" method="POST" class="grid">
+                    <input type="hidden" name="modo" value="ENTRADA">
+                    <div><label>Folio</label><input type="text" value="{{ folio_sug }}" readonly class="inp"></div>
+                    <div><label>Cuenta</label><input type="text" name="cuenta" class="inp"></div>
+                    <div><label>SICAM</label><input type="text" name="sicam" class="inp"></div>
+                    <div><label>Ext</label><input type="text" name="folio_ext" class="inp"></div>
+                    <div class="span-4"><label>Dependencia</label><input type="text" name="dependencia" class="inp"></div>
+                    <div class="span-4"><label>Asunto</label><input type="text" name="asunto" required class="inp"></div>
+                    <div class="span-2"><label>Método</label><select name="metodo" class="inp"><option>Ventanilla</option><option>Correo</option></select></div>
+                    <div class="span-2"><label>Área</label><input type="text" name="depto" value="{{ user.depto }}" readonly class="inp"></div>
+                    <div class="span-4"><label>Asignar</label><select name="encargado" class="inp">{% for p in staff %}<option value="{{ p.nombre }}">{{ p.nombre }}</option>{% endfor %}</select></div>
+                    <div class="span-4"><label><input type="checkbox" name="usar_ia"> Mejorar con IA</label></div>
+                    <div class="span-4"><button class="btn">GUARDAR ENTRADA</button></div>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-salidas" class="tab-content">
+            <h2 class="card-header">📤 Salidas</h2>
+            <div class="card">
+                <form action="/guardar" method="POST" class="grid">
+                    <input type="hidden" name="modo" value="SALIDA">
+                    <div class="span-4"><label>Folio Salida</label><input type="text" name="folio_manual" value="{{ salida_sug }}" class="inp"></div>
+                    <div class="span-4"><label>Destinatario</label><input type="text" name="dependencia" class="inp"></div>
+                    <div class="span-4"><label>Asunto</label><textarea name="asunto" class="inp"></textarea></div>
+                    <div class="span-4"><button class="btn">REGISTRAR SALIDA</button></div>
+                </form>
+                <h3>Historial</h3>
+                <ul>{% for s in salidas %}<li>{{ s.folio }} - {{ s.dependencia }}</li>{% endfor %}</ul>
+            </div>
+        </div>
+
+        <div id="tab-rezago" class="tab-content">
+            <h2 class="card-header">📚 Rezago</h2>
+            <div class="card">
+                <form action="/guardar" method="POST" class="grid">
+                    <input type="hidden" name="modo" value="REZAGO">
+                    <div class="span-2"><label>Cuenta</label><input type="text" name="cuenta" required class="inp"></div>
+                    <div class="span-2"><label>Año</label><input type="text" name="anio" value="2025" class="inp"></div>
+                    <div class="span-4"><label>Estado Actual</label><input type="text" name="asunto" required class="inp"></div>
+                    <div class="span-4"><button class="btn" style="background:#d35400;">GUARDAR REZAGO</button></div>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-rh" class="tab-content">
+            <h2 class="card-header">👥 Recursos Humanos</h2>
+            <div class="card">
+                <form action="/accion" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="tipo_accion" value="RH">
+                    <label>Subir Excel Checador (Columnas: Empleado, Hora)</label>
+                    <input type="file" name="archivo_rh" class="inp" required>
+                    <button class="btn" style="margin-top:10px;">PROCESAR FALTAS</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-monitor" class="tab-content">
+            <div class="grid">
+                <div class="card span-2">
+                    <h3>💬 Chat</h3>
+                    <div style="height:200px; overflow-y:auto; background:black; padding:10px;">
+                        {% for m in chat %}<div style="margin-bottom:5px;"><strong>{{ m.remitente }}:</strong> {{ m.mensaje }}</div>{% endfor %}
+                    </div>
+                    <form action="/accion" method="POST" style="margin-top:10px;">
+                        <input type="hidden" name="tipo_accion" value="CHAT">
+                        <input type="text" name="mensaje" class="inp" placeholder="Mensaje...">
+                        <button class="btn" style="margin-top:5px;">Enviar</button>
+                    </form>
+                </div>
+                <div class="card span-2">
+                    <h3>👥 Online</h3>
+                    {% for o in online %}<div>🟢 {{ o.nombre }}</div>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-perfil" class="tab-content">
+            <div class="card">
+                <h3>📩 Queja Confidencial</h3>
+                <form action="/accion" method="POST">
+                    <input type="hidden" name="tipo_accion" value="QUEJA">
+                    <textarea name="queja" class="inp" rows="3"></textarea>
+                    <button class="btn">ENVIAR</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-admin" class="tab-content"><div class="card"><h3>🏛️ Consejo</h3><form action="/accion" method="POST"><input type="hidden" name="tipo_accion" value="CONSEJO"><label>Tema:</label><input type="text" name="tema" class="inp"><button class="btn">Registrar</button></form></div></div>
+        <div id="tab-citas" class="tab-content"><div class="card"><h3>📅 Citas</h3><form action="/accion" method="POST"><input type="hidden" name="tipo_accion" value="CITA"><label>Fecha:</label><input type="date" name="fecha" class="inp"><button class="btn">Agendar</button></form></div></div>
+
+    </div>
+
+    <script>
+        function go(id, btn) {
+            var tabs = document.getElementsByClassName('tab-content');
+            for(var i=0; i<tabs.length; i++) tabs[i].style.display='none';
+            var btns = document.getElementsByClassName('menu-btn');
+            for(var i=0; i<btns.length; i++) btns[i].classList.remove('active');
+            document.getElementById(id).style.display='block';
+            btn.classList.add('active');
+        }
+        
+        const ctx = document.getElementById('chart1');
+        if(ctx) { new Chart(ctx, { type: 'bar', data: { labels: ['Pendientes', 'Terminados', 'Salidas'], datasets: [{ label: 'Trámites', data: [{{ stats.pendientes }}, {{ stats.terminados }}, {{ stats.salidas }}], backgroundColor: ['#e67e22', '#27ae60', '#d35400'] }] } }); }
+    </script>
+</body>
+</html>

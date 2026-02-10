@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><link rel="stylesheet" href="/static/style.css"><title>Citas</title></head>
+<body class="split">
+    <div class="split-left">
+        <h1 class="title-big">Agenda<br><span class="text-orange">Valuación</span></h1>
+        {% with m=get_flashed_messages() %}{% if m %}<div style="color:#27ae60; margin-bottom:10px;">{{ m[0] }}</div>{% endif %}{% endwith %}
+        <form method="POST">
+            <label>Perito:</label><input type="text" name="perito" class="input-style" required>
+            <label>Fecha:</label><input type="date" name="fecha" class="input-style" min="{{ hoy }}" required>
+            <label>Hora:</label><select name="hora" class="input-style">{% for s in slots %}<option>{{ s }}</option>{% endfor %}</select>
+            <label>Asunto:</label><input type="text" name="asunto" class="input-style" required>
+            <label>Contacto:</label><input type="text" name="contacto" class="input-style" required>
+            <button class="btn-style">AGENDAR CITA</button>
+        </form>
+        <a href="/" class="link">← Volver</a>
+    </div>
+    <div class="split-right"></div>
+</body></html>
