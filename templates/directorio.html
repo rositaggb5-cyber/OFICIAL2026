@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Directorio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-wrap">
+  <div class="sidebar">
+    <div class="profile">
+      <h3 style="color:var(--naranja)">Directorio</h3>
+      <small>Interno / Externo / Peritos</small>
+    </div>
+    <div class="menu">
+      <a class="menu-btn active" href="/dashboard" style="text-decoration:none;">
+        ← Volver Dashboard
+      </a>
+    </div>
+    <a href="/logout" style="padding:20px; color:#c0392b; text-decoration:none;">Salir</a>
+  </div>
+
+  <div class="main">
+    <h2 class="card-header">📒 Directorio</h2>
+
+    <div class="card">
+      <h3>Agregar / Actualizar</h3>
+      <form action="/accion" method="POST" class="grid">
+        <input type="hidden" name="tipo_accion" value="DIR_GUARDAR">
+
+        <div class="span-2">
+          <label>Tipo</label>
+          <select name="tipo" class="inp">
+            <option>INTERNO</option>
+            <option>EXTERNO</option>
+            <option>PERITO</option>
+          </select>
+        </div>
+
+        <div class="span-2"><label>Nombre</label><input name="nombre" class="inp" required></div>
+        <div class="span-2"><label># Perito (solo si PERITO)</label><input name="num_perito" class="inp"></div>
+        <div class="span-2"><label>Teléfono</label><input name="telefono" class="inp"></div>
+
+        <div class="span-2"><label>WhatsApp</label><input name="whatsapp" class="inp"></div>
+        <div class="span-2"><label>Extensión</label><input name="extension" class="inp"></div>
+        <div class="span-2"><label>Correo</label><input name="correo" class="inp"></div>
+        <div class="span-2"><label>Emergencia</label><input name="emergencia" class="inp"></div>
+
+        <div class="span-4"><button class="btn">GUARDAR</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Tipo</th><th>Nombre</th><th>#Perito</th><th>Tel</th><th>Whats</th><th>Ext</th><th>Correo</th><th>Emerg.</th><th>Activo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>{{ r.tipo }}</td>
+              <td style="color:var(--naranja); font-weight:bold;">{{ r.nombre }}</td>
+              <td>{{ r.num_perito or '' }}</td>
+              <td>{{ r.telefono or '' }}</td>
+              <td>{{ r.whatsapp or '' }}</td>
+              <td>{{ r.extension or '' }}</td>
+              <td>{{ r.correo or '' }}</td>
+              <td>{{ r.emergencia or '' }}</td>
+              <td>{{ 'SI' if r.activo==1 else 'NO' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+</html>

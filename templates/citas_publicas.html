@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Citas Valuación</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="split-body">
+  <div class="split-left">
+    <h1 class="title-main">Agenda<br><span class="orange-text">Valuación</span></h1>
+    <p class="subtitle">Solicita tu cita (se confirma por el área)</p>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div style="background:rgba(0,0,0,0.35); color:#fff; padding:10px; margin-bottom:15px; border-radius:6px;">
+          {{ messages[0] }}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <label>Número de Perito</label>
+      <input type="text" name="num_perito" class="input-public" required>
+
+      <label>Nombre</label>
+      <input type="text" name="nombre" class="input-public" required>
+
+      <label>Fecha</label>
+      <input type="date" name="fecha" class="input-public" min="{{ ('' ~ '') }}" required>
+
+      <label>Hora</label>
+      <select name="hora" class="input-public" required>
+        {% for h in slots %}
+          <option value="{{ h }}">{{ h }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Asunto</label>
+      <input type="text" name="asunto" class="input-public" required>
+
+      <label>¿Cómo prefieres confirmación?</label>
+      <select name="pref" class="input-public" required>
+        <option value="WHATSAPP">WhatsApp</option>
+        <option value="CORREO">Correo</option>
+      </select>
+
+      <label>Contacto (número o correo)</label>
+      <input type="text" name="contacto" class="input-public" required>
+
+      <button class="btn-public" type="submit">SOLICITAR CITA</button>
+    </form>
+
+    <div class="result-box" style="margin-top:20px;">
+      <strong>Próximas citas (público):</strong>
+      <div style="margin-top:10px;">
+        {% for c in prox %}
+          <div class="result-item">
+            {{ c.fecha }} — {{ c.hora }} — <span class="orange-text">{{ c.estado }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <a href="/" class="link-public">← Inicio</a>
+  </div>
+  <div class="split-right"></div>
+</body>
+</html>

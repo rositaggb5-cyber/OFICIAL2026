@@ -1,33 +1,35 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <title>Acceso Oficialía</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <title>Oficialía - Catastro</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body class="split-body">
-    <div class="split-left">
-        <h1 class="title-main">Te damos la<br><span class="orange-text">Bienvenida</span></h1>
-        <p class="subtitle">SISTEMA INTEGRAL DE CATASTRO</p>
-        
-        {% with messages = get_flashed_messages() %}
-            {% if messages %}
-                <div style="background:rgba(200,0,0,0.2); color:#ff6b6b; padding:10px; margin-bottom:15px; border-radius:5px;">{{ messages[0] }}</div>
-            {% endif %}
-        {% endwith %}
+  <div class="split-left">
+    <h1 class="title-main">Te damos la<br><span class="orange-text">Bienvenida</span></h1>
+    <p class="subtitle">SISTEMA INTEGRAL DE CATASTRO</p>
 
-        <form action="/login" method="POST">
-            <label>Usuario</label>
-            <input type="text" name="usuario" class="input-public" placeholder="Ingrese su usuario" required>
-            <label>Contraseña</label>
-            <input type="password" name="password" class="input-public" placeholder="••••••••" required>
-            <button type="submit" class="btn-public">INGRESAR AL SISTEMA</button>
-        </form>
-        
-        <a href="/consulta" class="link-public">¿Eres ciudadano? Consulta aquí</a>
-    </div>
-    
-    <div class="split-right"></div>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="msg-err">{{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+
+    <form action="/login" method="POST">
+      <label>Usuario</label>
+      <input type="text" name="usuario" class="input-public" placeholder="Ingrese su usuario" required>
+
+      <label>Contraseña</label>
+      <input type="password" name="password" class="input-public" placeholder="••••••••" required>
+
+      <button type="submit" class="btn-public">INGRESAR AL SISTEMA</button>
+    </form>
+
+    <a href="/consulta" class="link-public">¿Eres ciudadano/a? Consulta aquí</a>
+  </div>
+
+  <div class="split-right"></div>
 </body>
 </html>

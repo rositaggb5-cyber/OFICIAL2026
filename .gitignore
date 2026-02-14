@@ -1,0 +1,8 @@
+.env
+.env.prod
+.env.test
+credentials/
+*.json
+*.db
+__pycache__/
+venv/

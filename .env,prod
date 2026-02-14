@@ -1,0 +1,6 @@
+APP_ENV=prod
+FLASK_SECRET_KEY=pon_aqui_una_clave_larga_super_secreta_2026
+
+GOOGLE_SHEETS_ID=1XrBqWrb3EInk7oV2VPKhdog4qnXGx-6UxCTeNQ7bJsk
+GOOGLE_SHEETS_TAB=EXPEDIENTES 2026
+GOOGLE_SERVICE_ACCOUNT_FILE=credentials/service_account.json

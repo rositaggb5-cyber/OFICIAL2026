@@ -1,32 +1,36 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-    <style>
-        body { font-family: 'Times New Roman', serif; padding: 40px; }
-        .header { text-align: center; border-bottom: 2px solid black; margin-bottom: 20px; }
-        .info { margin-bottom: 30px; font-size: 1.1rem; }
-        .row { margin-bottom: 10px; border-bottom: 1px dotted #ccc; }
-        .qr { text-align: center; margin-top: 40px; }
-        .print-btn { position: fixed; top: 20px; right: 20px; background: orange; padding: 10px 20px; border: none; cursor: pointer; font-weight: bold; }
-        @media print { .print-btn { display: none; } }
-    </style>
+  <meta charset="UTF-8">
+  <title>Imprimir Folio</title>
+  <style>
+    body { font-family: "Times New Roman", serif; padding: 40px; }
+    .header { text-align: center; border-bottom: 2px solid black; padding-bottom: 10px; margin-bottom: 20px; }
+    .row { margin-bottom: 10px; border-bottom: 1px dotted #ccc; padding-bottom: 6px; }
+    .print-btn { position: fixed; top: 20px; right: 20px; background: orange; padding: 10px 20px; border: none; cursor: pointer; font-weight: bold; }
+    @media print { .print-btn { display: none; } }
+  </style>
 </head>
 <body>
-    <button class="print-btn" onclick="window.print()">IMPRIMIR</button>
-    <div class="header">
-        <h1>DIRECCIÓN DE CATASTRO</h1>
-        <p>Comprobante de Recepción</p>
-    </div>
-    <div class="info">
-        <div class="row"><strong>FOLIO:</strong> {{ r.folio }}</div>
-        <div class="row"><strong>FECHA:</strong> {{ r.fecha_ingreso }}</div>
-        <div class="row"><strong>ASUNTO:</strong> {{ r.asunto }}</div>
-        <div class="row"><strong>CUENTA:</strong> {{ r.cuenta }}</div>
-        <div class="row"><strong>ÁREA:</strong> {{ r.depto }}</div>
-    </div>
-    <div class="qr">
-        <img src="data:image/png;base64,{{ qr }}" width="150">
-        <p>Escanee para ver estatus</p>
-    </div>
+  <button class="print-btn" onclick="window.print()">IMPRIMIR</button>
+
+  <div class="header">
+    <h2>DIRECCIÓN DE CATASTRO</h2>
+    <p>Comprobante de Recepción</p>
+  </div>
+
+  <div class="row"><strong>FOLIO:</strong> {{ r.folio_oficial if r.folio_oficial else r.folio_captura }}</div>
+  <div class="row"><strong>FOLIO ANTERIOR:</strong> {{ r.folio_anterior if r.folio_anterior else '-' }}</div>
+  <div class="row"><strong>FECHA INGRESO:</strong> {{ r.fecha_ingreso }}</div>
+  <div class="row"><strong>TÉRMINO:</strong> {{ r.termino_texto if r.termino_texto else 'Sin término' }}</div>
+  <div class="row"><strong>FECHA LÍMITE:</strong> {{ r.fecha_limite if r.fecha_limite else 'N/A' }}</div>
+  <div class="row"><strong>DEPENDENCIA:</strong> {{ r.dependencia if r.dependencia else '-' }}</div>
+  <div class="row"><strong>ENCARGADO:</strong> {{ r.encargado if r.encargado else '-' }}</div>
+  <div class="row"><strong>STATUS:</strong> {{ r.status }}</div>
+
+  <div style="margin-top:30px; text-align:center;">
+    <img src="data:image/png;base64,{{ qr }}" width="170"><br>
+    <small>Escanea para consultar estatus</small>
+  </div>
 </body>
 </html>

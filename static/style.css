@@ -122,3 +122,33 @@ td { border-bottom: 1px solid #333; padding: 12px; color: #ddd; }
 
 .msg-ok { background: var(--verde); color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
 .msg-err { background: var(--rojo); color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+
+/* =========================================================
+   ALIAS para compatibilidad (no rompe tu diseño)
+   ========================================================= */
+
+/* El dashboard en mi HTML usa admin-wrap */
+.admin-wrap { display:flex; height:100vh; }
+
+/* Mis templates usan .inp y .btn, tú usas .input-admin y .btn-admin */
+.inp { 
+  width: 100%; padding: 10px; background: #121212; border: 1px solid #444; color: white;
+  border-radius: 5px; box-sizing: border-box;
+}
+.inp:focus { border-color: var(--naranja); }
+
+.btn {
+  background: var(--naranja); color: white; border: none; padding: 12px; width: 100%;
+  border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px;
+}
+.btn:hover { background: var(--dorado); }
+
+/* Mensajes del dashboard */
+.msg {
+  background: rgba(255,255,255,0.06);
+  border-left: 4px solid var(--naranja);
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  color: white;
+}
